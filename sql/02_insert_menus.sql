@@ -53,6 +53,10 @@ on conflict (name) do update set
 --    (추가·수정·삭제는 대시보드에서만 가능)
 alter table public.menus enable row level security;
 
+-- 사이트(공개용 키)가 메뉴 표를 '읽을' 수 있게 허락한다
+-- (요즘 Supabase 는 SQL 로 만든 표에 이 권한을 자동으로 주지 않는다. 쓰기 권한은 주지 않는다)
+grant select on public.menus to anon, authenticated;
+
 drop policy if exists "누구나 보이는 메뉴 읽기" on public.menus;
 create policy "누구나 보이는 메뉴 읽기"
   on public.menus
