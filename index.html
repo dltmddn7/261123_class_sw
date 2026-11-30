@@ -87,88 +87,70 @@
           <p class="label">Signature</p>
           <h2 class="section-title">오래도록 사랑받은 두 가지</h2>
         </div>
-        <div class="signature">
-          <article class="signature__item reveal">
-            <div class="signature__image framed">
-              <span class="signature__no">No.01</span>
-              <img src="images/cafe-latte.jpg" alt="나뭇잎 모양 라떼 아트가 그려진 유리잔 카페 라떼" width="1200" height="1037" loading="lazy">
-            </div>
-            <h3 class="signature__name">카페 라떼 <small>Café Latte</small></h3>
-            <p>1987년부터 지켜온 우유와 에스프레소의 비율. 첫 손님에게 내어드린 그 맛 그대로, 부드러운 거품 위에 라떼 아트를 그려 드립니다.</p>
-            <p class="price">5,000원</p>
-          </article>
-          <article class="signature__item reveal">
-            <div class="signature__image framed">
-              <span class="signature__no">No.02</span>
-              <img src="images/tiramisu.jpg" alt="초콜릿 조각을 올린 클래식 티라미수" width="1200" height="904" loading="lazy">
-            </div>
-            <h3 class="signature__name">클래식 티라미수 <small>Classic Tiramisu</small></h3>
-            <p>에스프레소를 듬뿍 적신 옛날식 티라미수. 매일 아침 가게에서 직접 만들어 하루 스무 개만 준비합니다.</p>
-            <p class="price">6,500원</p>
-          </article>
+        <!-- 대표 메뉴는 Supabase 메뉴 표에서 is_signature = true 인 메뉴를 불러와 채운다 (js/main.js 6번) -->
+        <div class="signature" id="signatureList">
+          <p class="menu-status">메뉴판을 펼치는 중입니다…</p>
         </div>
       </div>
     </section>
 
     <!-- ===== 4. 전체 메뉴 (사진 카드형) ===== -->
+    <!-- 메뉴 카드는 Supabase 메뉴 표에서 불러와 채운다 (js/main.js 6번)
+         한 줄에 4칸, 한 페이지에 12개까지 보여 주고 넘치면 아래에 페이지 번호가 생긴다 -->
     <section class="section section--deep" id="menu">
       <div class="container">
         <div class="section-head reveal">
           <p class="label">Menu</p>
           <h2 class="section-title">오늘의 메뉴판</h2>
         </div>
-        <div class="menu-grid">
-          <article class="card reveal">
-            <div class="card__image"><img src="images/hand-drip-coffee.jpg" alt="핸드드립 커피" width="1200" height="799" loading="lazy"></div>
-            <div class="card__body">
-              <h3 class="card__name">핸드드립 커피 <small>Hand Drip</small></h3>
-              <p class="card__desc">주전자 하나로 천천히, 그날의 원두를 내립니다</p>
-              <p class="price">6,500원</p>
-            </div>
-          </article>
-          <article class="card reveal">
-            <div class="card__image"><img src="images/cafe-latte.jpg" alt="카페 라떼" width="1200" height="1037" loading="lazy"></div>
-            <div class="card__body">
-              <h3 class="card__name">카페 라떼 <small>Café Latte</small></h3>
-              <p class="card__desc">1987년부터 지켜온 우유와 에스프레소의 비율</p>
-              <p class="price">5,000원</p>
-            </div>
-          </article>
-          <article class="card reveal">
-            <div class="card__image"><img src="images/latte-cookie-set.jpg" alt="라떼와 초코칩 쿠키 세트" width="1200" height="1010" loading="lazy"></div>
-            <div class="card__body">
-              <h3 class="card__name">라떼 &amp; 쿠키 세트 <small>Latte &amp; Cookie</small></h3>
-              <p class="card__desc">갓 구운 초코칩 쿠키를 곁들인 오후의 한 잔</p>
-              <p class="price">7,500원</p>
-            </div>
-          </article>
-          <article class="card reveal">
-            <div class="card__image"><img src="images/strawberry-latte.jpg" alt="생딸기를 올린 딸기 라떼" width="875" height="1200" loading="lazy"></div>
-            <div class="card__body">
-              <h3 class="card__name">딸기 라떼 <small>Strawberry Latte</small></h3>
-              <p class="card__desc">생딸기를 직접 갈아 넣은 계절 한정 메뉴</p>
-              <p class="price">6,000원</p>
-            </div>
-          </article>
-          <article class="card reveal">
-            <div class="card__image"><img src="images/citrus-ade.jpg" alt="줄무늬 빨대를 꽂은 시트러스 에이드" width="904" height="1200" loading="lazy"></div>
-            <div class="card__body">
-              <h3 class="card__name">시트러스 에이드 <small>Citrus Ade</small></h3>
-              <p class="card__desc">상큼한 과일청에 탄산을 더한 시원한 한 잔</p>
-              <p class="price">5,500원</p>
-            </div>
-          </article>
-          <article class="card reveal">
-            <div class="card__image"><img src="images/tiramisu.jpg" alt="클래식 티라미수" width="1200" height="904" loading="lazy"></div>
-            <div class="card__body">
-              <h3 class="card__name">클래식 티라미수 <small>Classic Tiramisu</small></h3>
-              <p class="card__desc">에스프레소를 듬뿍 적신 옛날식 티라미수</p>
-              <p class="price">6,500원</p>
-            </div>
-          </article>
+        <div class="menu-grid" id="menuGrid">
+          <p class="menu-status">메뉴판을 펼치는 중입니다…</p>
         </div>
+        <nav class="pagination" id="menuPagination" aria-label="메뉴 페이지" hidden></nav>
       </div>
     </section>
+
+    <!-- 메뉴 카드 틀: 메뉴 하나마다 이 틀을 복사해 내용을 채운다 -->
+    <template id="menuCardTemplate">
+      <article class="card">
+        <div class="card__image"><img src="" alt="" width="1200" height="900" loading="lazy"></div>
+        <div class="card__body">
+          <h3 class="card__name">
+            <button type="button" class="card__open" aria-haspopup="dialog"><span class="card__name-ko"></span> <small></small></button>
+          </h3>
+          <p class="card__desc"></p>
+          <p class="price"></p>
+        </div>
+      </article>
+    </template>
+
+    <!-- 대표 메뉴 틀 -->
+    <template id="signatureTemplate">
+      <article class="signature__item">
+        <div class="signature__image framed">
+          <span class="signature__no"></span>
+          <img src="" alt="" width="1200" height="900" loading="lazy">
+        </div>
+        <h3 class="signature__name"><span class="signature__name-ko"></span> <small></small></h3>
+        <p class="signature__desc"></p>
+        <p class="price"></p>
+      </article>
+    </template>
+
+    <!-- 메뉴 설명 팝업: 메뉴 카드를 누르면 열린다 -->
+    <dialog class="menu-modal" id="menuModal" aria-labelledby="menuModalName">
+      <div class="menu-modal__inner">
+        <button type="button" class="menu-modal__close" id="menuModalClose" aria-label="닫기">✕</button>
+        <div class="menu-modal__image"><img src="" alt="" id="menuModalImage" width="1200" height="900"></div>
+        <div class="menu-modal__body">
+          <p class="label" id="menuModalBadge" hidden>Signature</p>
+          <h3 class="menu-modal__name" id="menuModalName"></h3>
+          <p class="menu-modal__en" id="menuModalEn"></p>
+          <p class="menu-modal__desc" id="menuModalDesc"></p>
+          <p class="price" id="menuModalPrice"></p>
+        </div>
+      </div>
+    </dialog>
 
     <!-- ===== 5. 매장 공간 ===== -->
     <section class="section" id="space">
@@ -313,6 +295,7 @@
     <span class="to-top__text">TOP</span>
   </button>
 
+  <script src="js/config.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

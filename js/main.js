@@ -82,19 +82,205 @@ if (heroLogo) {
 }
 
 // ----- 5. 스크롤하면 내용이 살짝 떠오르며 나타나기 -----
-const revealItems = document.querySelectorAll('.reveal');
+// 나중에 불러온 메뉴 카드에도 쓸 수 있도록 함수(observeReveal)로 만들어 둔다
+const revealObserver = 'IntersectionObserver' in window
+  ? new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target); // 한 번 나타나면 다시 감추지 않음
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' })
+  : null;
 
-if ('IntersectionObserver' in window) {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target); // 한 번 나타나면 다시 감추지 않음
-      }
-    });
-  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+const observeReveal = (items) => {
+  items.forEach((item) => {
+    if (revealObserver) revealObserver.observe(item);
+    else item.classList.add('is-visible');
+  });
+};
 
-  revealItems.forEach((item) => observer.observe(item));
-} else {
-  revealItems.forEach((item) => item.classList.add('is-visible'));
-}
+observeReveal(document.querySelectorAll('.reveal'));
+
+// ----- 6. 메뉴 불러오기 (Supabase 메뉴 표 → 대표 메뉴 + 전체 메뉴) -----
+// 메뉴를 추가·수정하려면 Supabase SQL Editor 에서 menus 표를 고친다 (sql/03 참고)
+// 연결 정보는 js/config.js 에 있다
+const config = window.MELLOW_CONFIG || {};
+const PER_PAGE = config.menusPerPage || 12;
+
+const signatureList = document.getElementById('signatureList');
+const menuGrid = document.getElementById('menuGrid');
+const pagination = document.getElementById('menuPagination');
+const cardTemplate = document.getElementById('menuCardTemplate');
+const signatureTemplate = document.getElementById('signatureTemplate');
+
+let allMenus = [];   // 불러온 전체 메뉴
+let currentPage = 1; // 지금 보고 있는 페이지
+
+// 5000 → "5,000원"
+const formatPrice = (price) => `${Number(price).toLocaleString('ko-KR')}원`;
+
+// 메뉴 표에서 '보이는 메뉴'를 순서대로 가져온다
+const fetchMenus = async () => {
+  const { supabaseUrl, supabaseKey } = config;
+  if (!supabaseUrl || !supabaseKey || supabaseKey.startsWith('여기에')) {
+    throw new Error('js/config.js 에 Supabase 공개용 키를 넣어 주세요.');
+  }
+  const query = 'select=*&is_visible=eq.true&order=sort_order.asc,id.asc';
+  const res = await fetch(`${supabaseUrl}/rest/v1/menus?${query}`, {
+    headers: { apikey: supabaseKey },
+  });
+  if (!res.ok) throw new Error(`메뉴를 불러오지 못했습니다 (${res.status})`);
+  return res.json();
+};
+
+// 사진 칸 채우기 (사진 경로가 비어 있으면 'No Image' 칸으로 표시)
+const fillImage = (img, menu) => {
+  if (menu.image_url) {
+    img.src = menu.image_url;
+    img.alt = menu.image_alt || menu.name;
+  } else {
+    img.parentElement.classList.add('is-empty');
+    img.remove();
+  }
+};
+
+// 안내 문구 한 줄 보여 주기 (불러오는 중, 오류, 메뉴 없음)
+const showStatus = (box, text) => {
+  const p = document.createElement('p');
+  p.className = 'menu-status';
+  p.textContent = text;
+  box.replaceChildren(p);
+};
+
+// 대표 메뉴 그리기
+const renderSignature = () => {
+  const items = allMenus.filter((m) => m.is_signature);
+  if (!items.length) {
+    showStatus(signatureList, '준비 중인 대표 메뉴입니다.');
+    return;
+  }
+  const nodes = items.map((menu, i) => {
+    const el = signatureTemplate.content.firstElementChild.cloneNode(true);
+    el.querySelector('.signature__no').textContent = `No.${String(i + 1).padStart(2, '0')}`;
+    fillImage(el.querySelector('img'), menu);
+    el.querySelector('.signature__name-ko').textContent = menu.name;
+    el.querySelector('.signature__name small').textContent = menu.name_en;
+    el.querySelector('.signature__desc').textContent = menu.signature_description || menu.description;
+    el.querySelector('.price').textContent = formatPrice(menu.price);
+    el.classList.add('reveal');
+    return el;
+  });
+  signatureList.replaceChildren(...nodes);
+  observeReveal(nodes);
+};
+
+// 전체 메뉴 중 지금 페이지의 카드 그리기 (한 페이지에 PER_PAGE 개)
+// animate: 처음 불러올 때만 떠오르는 효과를 쓰고, 페이지를 넘길 때는 바로 보여 준다
+const renderMenuPage = ({ animate = true } = {}) => {
+  if (!allMenus.length) {
+    showStatus(menuGrid, '준비 중인 메뉴입니다.');
+    pagination.hidden = true;
+    return;
+  }
+  const start = (currentPage - 1) * PER_PAGE;
+  const nodes = allMenus.slice(start, start + PER_PAGE).map((menu) => {
+    const el = cardTemplate.content.firstElementChild.cloneNode(true);
+    fillImage(el.querySelector('img'), menu);
+    el.querySelector('.card__name-ko').textContent = menu.name;
+    el.querySelector('.card__name small').textContent = menu.name_en;
+    el.querySelector('.card__desc').textContent = menu.description;
+    el.querySelector('.price').textContent = formatPrice(menu.price);
+    el.querySelector('.card__open').addEventListener('click', (e) => openMenuModal(menu, e.currentTarget));
+    if (animate) el.classList.add('reveal');
+    return el;
+  });
+  menuGrid.replaceChildren(...nodes);
+  if (animate) observeReveal(nodes);
+  renderPagination();
+};
+
+// 페이지 번호 버튼 그리기 (메뉴가 한 페이지에 다 들어가면 숨김)
+const renderPagination = () => {
+  const totalPages = Math.ceil(allMenus.length / PER_PAGE);
+  pagination.hidden = totalPages <= 1;
+  if (totalPages <= 1) return;
+
+  const makeButton = (label, page, { current = false, disabled = false, ariaLabel } = {}) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pagination__btn';
+    btn.textContent = label;
+    if (ariaLabel) btn.setAttribute('aria-label', ariaLabel);
+    if (current) btn.setAttribute('aria-current', 'page');
+    btn.disabled = disabled;
+    btn.addEventListener('click', () => goToPage(page));
+    return btn;
+  };
+
+  const buttons = [makeButton('‹', currentPage - 1, { disabled: currentPage === 1, ariaLabel: '이전 페이지' })];
+  for (let p = 1; p <= totalPages; p++) {
+    buttons.push(makeButton(String(p), p, { current: p === currentPage, ariaLabel: `${p}페이지` }));
+  }
+  buttons.push(makeButton('›', currentPage + 1, { disabled: currentPage === totalPages, ariaLabel: '다음 페이지' }));
+  pagination.replaceChildren(...buttons);
+};
+
+// 다른 페이지로 넘기고, 메뉴판 맨 위로 이동
+const goToPage = (page) => {
+  currentPage = page;
+  renderMenuPage({ animate: false });
+  document.getElementById('menu').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+};
+
+// ----- 7. 메뉴 설명 팝업 -----
+// 메뉴 카드를 누르면 열리고, ✕ 버튼 · 팝업 바깥 · Esc 키로 닫는다
+const modal = document.getElementById('menuModal');
+const modalImage = document.getElementById('menuModalImage');
+let lastOpener = null; // 팝업을 닫은 뒤 키보드 포커스를 되돌려 줄 카드 버튼
+
+const openMenuModal = (menu, opener) => {
+  lastOpener = opener;
+  const imageBox = modalImage.parentElement;
+  imageBox.hidden = !menu.image_url;
+  if (menu.image_url) {
+    modalImage.src = menu.image_url;
+    modalImage.alt = menu.image_alt || menu.name;
+  }
+  document.getElementById('menuModalBadge').hidden = !menu.is_signature;
+  document.getElementById('menuModalName').textContent = menu.name;
+  document.getElementById('menuModalEn').textContent = menu.name_en;
+  // 긴 소개글이 있으면 그것을, 없으면 한 줄 설명을 보여 준다
+  document.getElementById('menuModalDesc').textContent = menu.signature_description || menu.description;
+  document.getElementById('menuModalPrice').textContent = formatPrice(menu.price);
+
+  modal.showModal();
+  document.documentElement.classList.add('is-modal-open'); // 뒤 화면 스크롤 막기
+};
+
+const closeMenuModal = () => modal.close();
+
+document.getElementById('menuModalClose').addEventListener('click', closeMenuModal);
+// 팝업 바깥(어두운 배경)을 누르면 닫기
+modal.addEventListener('click', (e) => {
+  if (e.target === modal) closeMenuModal();
+});
+// Esc 로 닫든 버튼으로 닫든, 닫히면 뒷정리
+modal.addEventListener('close', () => {
+  document.documentElement.classList.remove('is-modal-open');
+  if (lastOpener) lastOpener.focus();
+});
+
+// ----- 8. 시작: 메뉴를 불러와 화면에 그린다 -----
+fetchMenus()
+  .then((menus) => {
+    allMenus = menus;
+    renderSignature();
+    renderMenuPage();
+  })
+  .catch((err) => {
+    console.error(err);
+    showStatus(signatureList, '메뉴를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    showStatus(menuGrid, '메뉴를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+  });
