@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko" class="is-checking">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F6F1E4">
+  <title>회원가입 · MELLOW BEAN</title>
+  <meta name="description" content="MELLOW BEAN 회원가입">
+
+  <!-- 글꼴 (skill.md 3. 글꼴) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-page">
+
+  <!-- ===== 상단: 로고 (누르면 메인으로) ===== -->
+  <header class="auth-header">
+    <a href="index.html" class="logo">MELLOW BEAN</a>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card" aria-labelledby="authTitle">
+      <p class="label">Join</p>
+      <h1 class="auth-title" id="authTitle">회원가입</h1>
+
+      <form id="signupForm" novalidate>
+        <div class="field">
+          <label for="signupEmail">이메일 <span class="field__note">(아이디로 사용됩니다)</span></label>
+          <input type="email" id="signupEmail" name="email" autocomplete="email" placeholder="example@mellowbean.com" required>
+        </div>
+
+        <div class="field">
+          <label for="signupPassword">비밀번호</label>
+          <input type="password" id="signupPassword" name="password" autocomplete="new-password" minlength="6" required aria-describedby="pwRule">
+          <!-- 입력하는 동안 조건 충족 여부를 바로 보여 줌 -->
+          <p class="hint" id="pwRule">6자 이상</p>
+        </div>
+
+        <div class="field">
+          <label for="signupPassword2">비밀번호 확인</label>
+          <input type="password" id="signupPassword2" name="password2" autocomplete="new-password" required aria-describedby="pwMatch">
+          <p class="hint" id="pwMatch" aria-live="polite"></p>
+        </div>
+
+        <!-- ===== 약관 동의 ===== -->
+        <fieldset class="terms">
+          <legend class="visually-hidden">약관 동의</legend>
+
+          <label class="check check--all">
+            <input type="checkbox" id="agreeAll">
+            <span>전체 동의</span>
+          </label>
+
+          <div class="terms__item">
+            <label class="check">
+              <input type="checkbox" class="agree" id="agreeTerms" data-required="true">
+              <span><em class="tag tag--required">[필수]</em> 이용약관 동의</span>
+            </label>
+            <details>
+              <summary>보기</summary>
+              <p>MELLOW BEAN 회원 서비스(주문 내역 확인, 이벤트 참여 등)를 이용하기 위한 기본 약관입니다. 회원은 정확한 정보로 가입해야 하며, 타인의 정보를 도용해서는 안 됩니다. 회원은 언제든지 탈퇴할 수 있습니다.</p>
+            </details>
+          </div>
+
+          <div class="terms__item">
+            <label class="check">
+              <input type="checkbox" class="agree" id="agreePrivacy" data-required="true">
+              <span><em class="tag tag--required">[필수]</em> 개인정보 수집·이용 동의</span>
+            </label>
+            <details>
+              <summary>보기</summary>
+              <p>수집 항목: 이메일 주소, 비밀번호(암호화 저장)<br>이용 목적: 회원 식별, 로그인, 공지 안내<br>보관 기간: 회원 탈퇴 시까지</p>
+            </details>
+          </div>
+
+          <div class="terms__item">
+            <label class="check">
+              <input type="checkbox" class="agree" id="agreeMarketing">
+              <span><em class="tag">[선택]</em> 마케팅 정보 수신 동의</span>
+            </label>
+            <details>
+              <summary>보기</summary>
+              <p>신메뉴 출시, 할인 쿠폰, 이벤트 소식을 이메일로 보내 드립니다. 동의하지 않아도 회원가입은 가능하며, 언제든지 수신을 거부할 수 있습니다.</p>
+            </details>
+          </div>
+        </fieldset>
+
+        <p class="auth-message" id="signupMessage" role="status" aria-live="polite"></p>
+
+        <button type="submit" class="btn auth-submit" id="signupButton">회원가입</button>
+      </form>
+
+      <!-- 가입 후 이메일 인증이 필요할 때 보이는 버튼 -->
+      <a href="로그인.html" class="btn btn--line auth-submit auth-after" id="goLogin" hidden>로그인 하러 가기</a>
+
+      <!-- ===== 로그인 페이지로 ===== -->
+      <div class="auth-switch">
+        <p>이미 회원이신가요? <a href="로그인.html" class="text-link">로그인</a></p>
+      </div>
+    </section>
+
+    <a href="index.html" class="auth-home">← 메인으로 돌아가기</a>
+  </main>
+
+  <!-- 순서 중요: config(주소·키) → supabase-client(연결) → auth-common(공통) → signup(이 페이지) -->
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/auth-common.js"></script>
+  <script src="js/signup.js"></script>
+</body>
+</html>

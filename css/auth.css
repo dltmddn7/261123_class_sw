@@ -1,0 +1,381 @@
+/* =========================================================
+   MELLOW BEAN · 로그인.html / 회원가입.html 전용 스타일
+   색·글꼴 변수와 기본 스타일(.btn, .label, .logo)은 style.css 의 것을 쓴다
+   ========================================================= */
+
+/* ----- 결과 메시지 색 -----
+   성공은 사이트 포인트색(올리브), 실패는 빨간색.
+   빨간색은 skill.md 색 목록에 없지만 오류 표시용으로만 이 페이지에서 쓴다 (톤을 낮춘 벽돌색) */
+:root {
+  --success: var(--olive);
+  --error:   #A3392B;
+}
+
+/* 로그인 상태 확인이 끝날 때까지 카드를 잠깐 숨긴다 (이미 로그인한 사람이 화면 깜빡임 없이 이동하도록) */
+.is-checking .auth-card { visibility: hidden; }
+
+/* hidden 속성이 붙은 요소는 다른 스타일(display: block 등)보다 우선해서 숨긴다 */
+[hidden] { display: none !important; }
+
+/* 화면에는 안 보이고 화면 읽기 프로그램만 읽는 글자 */
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ----- 1. 페이지 틀 ----- */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-header {
+  padding: 20px 24px;
+  border-bottom: var(--double);
+  text-align: center;
+}
+
+.auth-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 56px 20px 72px;
+}
+
+/* 카드: 이중 테두리선 (skill.md 5-2) */
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px 36px;
+  background: var(--paper-deep);
+  border: 1px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: 6px;
+}
+
+.auth-title {
+  font-family: var(--font-title-ko);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 28px;
+}
+
+.auth-subtitle {
+  font-family: var(--font-title-ko);
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+
+.auth-help {
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin-bottom: 20px;
+}
+
+.auth-home {
+  margin-top: 32px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.auth-home:hover { color: var(--olive); }
+
+/* ----- 2. 로그인 ↔ 회원가입 페이지 이동 ----- */
+.auth-switch {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px dashed var(--ink-soft);
+  text-align: center;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.auth-switch p { margin-bottom: 12px; }
+.auth-switch p:last-child { margin-bottom: 0; }
+
+/* 가입 후 이메일 인증이 필요할 때 나오는 [로그인 하러 가기] 버튼 */
+.auth-after { margin-top: 10px; }
+
+/* ----- 3. 입력칸 ----- */
+.field { margin-bottom: 18px; }
+
+.field label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.field__note {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.field input {
+  width: 100%;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 16px; /* 16px 미만이면 아이폰에서 화면이 확대된다 */
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+}
+.field input::placeholder { color: var(--ink-soft); opacity: 0.6; }
+.field input:focus {
+  outline: 2px solid var(--olive);
+  outline-offset: 1px;
+}
+.field input[aria-invalid="true"] { border-color: var(--error); }
+
+/* 비밀번호 칸 + 눈 아이콘 */
+.password-box { position: relative; }
+.password-box input { padding-right: 48px; }
+
+.eye-toggle {
+  position: absolute;
+  top: 0; right: 0;
+  width: 46px; height: 100%;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.eye-toggle:hover { color: var(--ink); }
+.eye-toggle svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.eye-toggle .eye-closed { display: none; }
+.eye-toggle[aria-pressed="true"] .eye-open { display: none; }
+.eye-toggle[aria-pressed="true"] .eye-closed { display: block; }
+
+/* 입력칸 아래 실시간 안내 ("6자 이상 ✓") */
+.hint {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+.hint:empty { display: none; }
+.hint.is-ok    { color: var(--success); }
+.hint.is-error { color: var(--error); }
+
+/* ----- 4. 체크박스 · 링크 ----- */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.check input {
+  width: 17px; height: 17px;
+  margin: 0;
+  accent-color: var(--olive);
+  cursor: pointer;
+}
+
+.auth-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.text-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.text-link:hover { color: var(--olive); }
+
+.auth-back {
+  display: block;
+  margin: 16px auto 0;
+}
+
+/* ----- 5. 약관 동의 ----- */
+.terms {
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  padding: 14px 16px;
+  margin: 4px 0 20px;
+}
+
+.check--all {
+  width: 100%;
+  font-weight: 700;
+  font-size: 15px;
+  padding-bottom: 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px dashed var(--ink-soft);
+}
+
+.terms__item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.tag {
+  font-style: normal;
+  color: var(--ink-soft);
+}
+.tag--required { color: var(--olive); font-weight: 600; }
+
+.terms details { font-size: 13px; }
+.terms summary {
+  cursor: pointer;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  list-style: none;
+}
+.terms summary::-webkit-details-marker { display: none; }
+.terms details[open] { flex-basis: 100%; }
+.terms details[open] summary { margin-left: auto; width: fit-content; }
+.terms details p {
+  margin-top: 6px;
+  padding: 10px 12px;
+  background: var(--paper-deep);
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+/* ----- 6. 결과 메시지 · 버튼 ----- */
+.auth-message {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-left: 3px solid currentColor;
+}
+.auth-message:empty { display: none; }
+.auth-message.is-success { color: var(--success); background: var(--olive-light); }
+.auth-message.is-error   { color: var(--error);   background: var(--paper); }
+
+.auth-submit {
+  display: block;
+  width: 100%;
+  text-align: center;
+  cursor: pointer;
+  font-family: inherit;
+}
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* ----- 7. 소셜 로그인 (동그란 아이콘) -----
+   카카오 노랑 · 네이버 초록 · 구글 흰색은 각 회사의 로고 사용 규칙에 정해진 색이라
+   skill.md 색 목록의 예외로 이 버튼에만 쓴다 */
+.social { margin-top: 28px; }
+
+/* 가운데 글자 양옆으로 가는 선: ──── 간편 로그인 ──── */
+.social__title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-bottom: 16px;
+}
+.social__title::before,
+.social__title::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--ink-soft);
+  opacity: 0.5;
+}
+
+.social__list {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+}
+.social__list li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.social__btn {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%; /* 소셜 로그인 아이콘만 동그랗게 */
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+.social__btn:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(46, 39, 34, 0.18); }
+.social__btn:focus-visible { outline: 2px solid var(--olive); outline-offset: 3px; }
+.social__btn:disabled { opacity: 0.5; cursor: wait; transform: none; box-shadow: none; }
+
+.social__btn--kakao  { background: #FEE500; }
+.social__btn--google { background: #FFFFFF; border-color: #DADCE0; }
+.social__btn--naver  { background: #03C75A; }
+
+.social__name {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.social__message { margin: 16px 0 0; }
+
+@media (hover: none) {
+  .social__btn:hover { transform: none; box-shadow: none; }
+}
+
+/* ----- 8. 내 정보 (mypage.html) ----- */
+.profile {
+  border-top: 1px solid var(--ink);
+  margin-bottom: 24px;
+}
+
+.profile__row {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--ink-soft);
+  border-bottom-style: dashed;
+}
+.profile__row:last-child { border-bottom: 1px solid var(--ink); }
+
+.profile dt {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.profile dd {
+  font-size: 16px;
+  overflow-wrap: anywhere; /* 긴 이메일이 카드 밖으로 나가지 않게 */
+}
+.profile dd.is-empty { color: var(--ink-soft); font-size: 14px; }
+
+.profile__logout { margin-top: 10px; }
+
+/* ----- 9. 작은 화면 ----- */
+@media (max-width: 480px) {
+  .auth-main { padding: 36px 14px 56px; }
+  .auth-card { padding: 32px 20px; }
+  .auth-title { font-size: 24px; }
+}

@@ -164,6 +164,48 @@ ul { list-style: none; }
 }
 .nav a:hover { background: var(--olive); }
 
+/* 메뉴 링크는 오른쪽으로 붙이고, 그 옆에 로그인 버튼 */
+.nav { margin-left: auto; }
+
+/* 로그인 · 회원가입 버튼 (우측 상단). 메뉴 링크와 구분되게 각진 네모 */
+.header-auth {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 20px;
+  padding-left: 20px;
+  border-left: 1px solid var(--ink);
+}
+.header-auth [hidden] { display: none; }
+
+.header-auth__btn {
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+  transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+}
+.header-auth__btn:hover { background: var(--olive); border-color: var(--olive); color: var(--paper); }
+.header-auth__btn--fill { background: var(--olive); border-color: var(--olive); color: var(--paper); }
+.header-auth__btn--fill:hover { background: var(--olive-deep); border-color: var(--olive-deep); }
+.header-auth__btn:disabled { opacity: 0.6; cursor: wait; }
+
+.header-auth__user {
+  font-size: 14px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .nav-toggle {
   display: none;
   background: none;
@@ -810,6 +852,12 @@ html.is-modal-open { overflow: hidden; } /* 팝업이 열린 동안 뒤 화면�
 @media (max-width: 1023px) {
   :root { --section-pad: 96px; }
 
+  /* 메뉴바: 로그인 버튼이 들어갈 자리를 만들기 위해 메뉴 칸을 조금 좁힌다 */
+  .nav { gap: 8px; }
+  .nav a { padding: 8px 14px; }
+  .header-auth { margin-left: 14px; padding-left: 14px; gap: 6px; }
+  .header-auth__user { display: none; }
+
   .section-title { font-size: 40px; }
   .section-head { margin-bottom: 56px; }
 
@@ -850,6 +898,10 @@ html.is-modal-open { overflow: hidden; } /* 팝업이 열린 동안 뒤 화면�
   .nav.is-open { display: flex; }
   .nav a { padding: 14px 20px; }
 
+  /* 로그인 버튼은 ☰ 버튼 왼쪽에 */
+  .header-auth { margin-left: auto; margin-right: 8px; padding-left: 0; border-left: 0; }
+  .nav-toggle { order: 3; }
+
   .section-title { font-size: 34px; }
   .section-head { margin-bottom: 48px; }
 
@@ -882,6 +934,14 @@ html.is-modal-open { overflow: hidden; } /* 팝업이 열린 동안 뒤 화면�
 
   .footer { padding: 48px 0; }
   .footer__logo { font-size: 28px; }
+}
+
+/* 폰 (~479px): 자리가 좁아 메뉴바에는 [로그인]만 둔다 (회원가입은 로그인 페이지에서) */
+@media (max-width: 479px) {
+  .header-auth #signupLink { display: none; }
+  /* 로그인했을 때는 [내 정보]만 두고, 로그아웃은 내 정보 페이지에서 */
+  .header-auth #mypageLink:not([hidden]) ~ #logoutButton { display: none; }
+  .header-auth__btn { padding: 7px 10px; }
 }
 
 /* 큰 폰·작은 태블릿 (560 ~ 767px): 메뉴 카드를 2열로 두어 카드가 너무 커지지 않도록 */
@@ -918,6 +978,8 @@ html.is-modal-open { overflow: hidden; } /* 팝업이 열린 동안 뒤 화면�
    ========================================================= */
 @media (hover: none) {
   .nav a:hover { background: var(--ink); }
+  .header-auth__btn:hover { background: transparent; border-color: var(--ink); color: var(--ink); }
+  .header-auth__btn--fill:hover { background: var(--olive); border-color: var(--olive); color: var(--paper); }
   .btn:hover { background: var(--olive); border-color: var(--olive); }
   .btn--line:hover { background: transparent; border-color: var(--ink); color: var(--ink); }
   .to-top:hover { background: var(--ink); color: var(--paper); }

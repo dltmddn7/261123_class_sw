@@ -332,7 +332,16 @@ body {
 index.html          ← 페이지 전체 (한 파일)
 css/style.css       ← 모든 스타일
 js/config.js        ← Supabase 연결 정보 (주소, 공개용 키, 페이지당 메뉴 수)
-js/main.js          ← 스크롤 등장, 메뉴바, 모바일 메뉴, 메뉴 불러오기, 페이지 번호, 메뉴 팝업
+js/main.js          ← 스크롤 등장, 메뉴바, 모바일 메뉴, 메뉴 불러오기, 페이지 번호, 메뉴 팝업, 우측 상단 로그인 버튼
+로그인.html          ← 로그인 · 비밀번호 찾기 · 새 비밀번호 설정
+회원가입.html        ← 회원가입 (약관 동의 포함)
+mypage.html         ← 내 정보 (로그인한 회원만. 이메일·닉네임·가입한 날짜·로그인 방법)
+css/auth.css        ← 로그인 · 회원가입 페이지 전용 스타일
+js/supabase-client.js ← Supabase 회원 기능 연결 (공개용 키만 사용, fetch 로 직접 호출)
+js/auth-common.js   ← 로그인 · 회원가입 공통 (한국어 메시지, 비밀번호 검사 등)
+js/login.js         ← 로그인.html 동작
+js/signup.js        ← 회원가입.html 동작
+js/mypage.js        ← mypage.html 동작
 images/             ← 웹용 이미지 (이것만 사용)
 images/originals/   ← 원본 보관용 (사이트에서 절대 사용하지 않음)
 sql/                ← Supabase SQL Editor 에서 실행하는 SQL (7-1 참고)

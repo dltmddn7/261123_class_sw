@@ -28,6 +28,14 @@
         <a href="#space">Space</a>
         <a href="#visit">Visit</a>
       </nav>
+      <!-- 로그인 / 회원가입 버튼 (로그인하면 '○○님 · 로그아웃'으로 바뀐다. js/main.js 9번) -->
+      <div class="header-auth" id="headerAuth">
+        <a href="로그인.html" class="header-auth__btn" id="loginLink">로그인</a>
+        <a href="회원가입.html" class="header-auth__btn header-auth__btn--fill" id="signupLink">회원가입</a>
+        <span class="header-auth__user" id="userName" hidden></span>
+        <a href="mypage.html" class="header-auth__btn" id="mypageLink" hidden>내 정보</a>
+        <button type="button" class="header-auth__btn" id="logoutButton" hidden>로그아웃</button>
+      </div>
     </div>
   </header>
 
@@ -296,6 +304,7 @@
   </button>
 
   <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

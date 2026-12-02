@@ -284,3 +284,37 @@ fetchMenus()
     showStatus(signatureList, '메뉴를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
     showStatus(menuGrid, '메뉴를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
   });
+
+// ----- 9. 우측 상단 로그인 버튼 -----
+// 로그인하지 않았으면 [로그인] [회원가입], 로그인했으면 '○○님' [로그아웃] 을 보여 준다
+// Supabase 연결은 js/supabase-client.js (window.MellowAuth)
+const Auth = window.MellowAuth;
+const loginLink = document.getElementById('loginLink');
+const signupLink = document.getElementById('signupLink');
+const userName = document.getElementById('userName');
+const logoutButton = document.getElementById('logoutButton');
+const mypageLink = document.getElementById('mypageLink'); // 로그인했을 때만 보이는 [내 정보]
+
+const showLoggedIn = (session) => {
+  const email = (session.user && session.user.email) || '';
+  userName.textContent = email ? `${email.split('@')[0]}님` : '';
+  userName.title = email;
+  loginLink.hidden = true;
+  signupLink.hidden = true;
+  userName.hidden = !email;
+  mypageLink.hidden = false;
+  logoutButton.hidden = false;
+};
+
+if (Auth) {
+  Auth.getSession()
+    .then((session) => { if (session) showLoggedIn(session); })
+    .catch((err) => console.error(err));
+
+  logoutButton.addEventListener('click', async () => {
+    logoutButton.disabled = true;
+    logoutButton.textContent = '처리 중...';
+    await Auth.signOut();
+    window.location.reload();
+  });
+}

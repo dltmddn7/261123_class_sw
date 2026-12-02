@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko" class="is-checking">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F6F1E4">
+  <title>로그인 · MELLOW BEAN</title>
+  <meta name="description" content="MELLOW BEAN 회원 로그인">
+
+  <!-- 글꼴 (skill.md 3. 글꼴) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+
+  <!-- 색·글꼴 변수와 기본 스타일은 style.css, 로그인·회원가입 전용 스타일은 auth.css -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-page">
+
+  <!-- ===== 상단: 로고 (누르면 메인으로) ===== -->
+  <header class="auth-header">
+    <a href="index.html" class="logo">MELLOW BEAN</a>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card" aria-labelledby="authTitle">
+      <p class="label">Login</p>
+      <h1 class="auth-title" id="authTitle">로그인</h1>
+
+      <!-- ===== 1. 로그인 ===== -->
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginEmail">이메일</label>
+          <input type="email" id="loginEmail" name="email" autocomplete="email" placeholder="example@mellowbean.com" required>
+        </div>
+
+        <div class="field">
+          <label for="loginPassword">비밀번호</label>
+          <div class="password-box">
+            <input type="password" id="loginPassword" name="password" autocomplete="current-password" required>
+            <!-- 비밀번호 보기/숨기기 (눈 아이콘) -->
+            <button type="button" class="eye-toggle" id="eyeToggle" aria-label="비밀번호 보기" aria-pressed="false" aria-controls="loginPassword">
+              <svg class="eye-open" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-closed" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-7 0-11-7-11-7a18.8 18.8 0 0 1 5.1-5.9M9.9 5.2A9.4 9.4 0 0 1 12 5c7 0 11 7 11 7a18.7 18.7 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M1 1l22 22"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="auth-row">
+          <label class="check">
+            <input type="checkbox" id="rememberEmail">
+            <span>아이디(이메일) 저장</span>
+          </label>
+          <button type="button" class="text-link" id="openFind">비밀번호 찾기</button>
+        </div>
+
+        <p class="auth-message" id="loginMessage" role="status" aria-live="polite"></p>
+
+        <button type="submit" class="btn auth-submit" id="loginButton">로그인</button>
+
+        <!-- 소셜 로그인 (동그란 아이콘). 동작은 js/login.js 4번 -->
+        <div class="social">
+          <p class="social__title"><span>간편 로그인</span></p>
+          <ul class="social__list">
+            <li>
+              <button type="button" class="social__btn social__btn--kakao" data-provider="kakao" aria-label="카카오로 로그인">
+                <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#191919" d="M12 3.6c-5 0-9 3.2-9 7.1 0 2.5 1.6 4.7 4.1 5.9l-1 3.7c-.1.3.3.6.6.4l4.4-2.9h.9c5 0 9-3.2 9-7.1S17 3.6 12 3.6z"/></svg>
+              </button>
+              <span class="social__name" aria-hidden="true">카카오</span>
+            </li>
+            <li>
+              <button type="button" class="social__btn social__btn--google" data-provider="google" aria-label="구글로 로그인">
+                <svg viewBox="0 0 48 48" width="24" height="24" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+              </button>
+              <span class="social__name" aria-hidden="true">구글</span>
+            </li>
+            <li>
+              <button type="button" class="social__btn social__btn--naver" data-provider="naver" aria-label="네이버로 로그인">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#FFFFFF" d="M16.27 12.84 7.38 0H0v24h7.73V11.16L16.62 24H24V0h-7.73z"/></svg>
+              </button>
+              <span class="social__name" aria-hidden="true">네이버</span>
+            </li>
+          </ul>
+          <p class="auth-message social__message" id="socialMessage" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+
+      <!-- ===== 2. 비밀번호 찾기 ([비밀번호 찾기]를 누르면 보임) ===== -->
+      <form id="findForm" novalidate hidden>
+        <h2 class="auth-subtitle">비밀번호 찾기</h2>
+        <p class="auth-help">가입한 이메일을 입력하면 비밀번호 재설정 메일을 보내 드립니다.</p>
+
+        <div class="field">
+          <label for="findEmail">이메일</label>
+          <input type="email" id="findEmail" name="email" autocomplete="email" placeholder="example@mellowbean.com" required>
+        </div>
+
+        <p class="auth-message" id="findMessage" role="status" aria-live="polite"></p>
+
+        <button type="submit" class="btn auth-submit" id="findButton">재설정 메일 보내기</button>
+        <button type="button" class="text-link auth-back" id="closeFind">← 로그인으로 돌아가기</button>
+      </form>
+
+      <!-- ===== 3. 새 비밀번호 설정 (재설정 메일의 링크를 눌러 들어왔을 때만 보임) ===== -->
+      <form id="recoveryForm" novalidate hidden>
+        <h2 class="auth-subtitle">새 비밀번호 설정</h2>
+        <div class="field">
+          <label for="newPassword">새 비밀번호</label>
+          <input type="password" id="newPassword" autocomplete="new-password" minlength="6" required aria-describedby="newPwRule">
+          <p class="hint" id="newPwRule">6자 이상</p>
+        </div>
+        <div class="field">
+          <label for="newPassword2">새 비밀번호 확인</label>
+          <input type="password" id="newPassword2" autocomplete="new-password" required aria-describedby="newPwMatch">
+          <p class="hint" id="newPwMatch" aria-live="polite"></p>
+        </div>
+        <p class="auth-message" id="recoveryMessage" role="status" aria-live="polite"></p>
+        <button type="submit" class="btn auth-submit" id="recoveryButton">비밀번호 변경</button>
+      </form>
+
+      <!-- ===== 4. 회원가입 페이지로 ===== -->
+      <div class="auth-switch" id="authSwitch">
+        <p>아직 회원이 아니신가요?</p>
+        <a href="회원가입.html" class="btn btn--line auth-submit">회원가입</a>
+      </div>
+    </section>
+
+    <a href="index.html" class="auth-home">← 메인으로 돌아가기</a>
+  </main>
+
+  <!-- 순서 중요: config(주소·키) → supabase-client(연결) → auth-common(공통) → login(이 페이지) -->
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/auth-common.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>
