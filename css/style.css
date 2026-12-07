@@ -148,6 +148,7 @@ ul { list-style: none; }
   font-family: var(--font-title);
   font-size: 24px;
   letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
 /* 메뉴 링크: 둥근 모서리의 다크브라운 칸 (사이트에서 유일하게 모서리가 둥근 요소) */
@@ -555,7 +556,12 @@ ul { list-style: none; }
   margin-bottom: 16px;
   flex: 1;
 }
-.card .price {
+/* 가격(왼쪽) + [주문하기](오른쪽) */
+.card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   padding-top: 16px;
   border-top: 1px dashed var(--ink-soft);
 }
@@ -633,6 +639,101 @@ html.is-modal-open { overflow: hidden; } /* 팝업이 열린 동안 뒤 화면�
   border-top: 1px dashed var(--ink-soft);
   font-size: 24px;
 }
+.menu-modal__order {
+  display: block;
+  width: 100%;
+  margin-top: 20px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* =========================================================
+   4-2. 주문하기 · 장바구니
+   ========================================================= */
+/* 메뉴 카드의 [주문하기]: 카드 전체를 덮는 '팝업 열기' 영역(.card__open::after)보다 위에 둔다 */
+.card__order {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--paper);
+  background: var(--olive);
+  border: 1px solid var(--olive);
+  border-radius: 0;
+  cursor: pointer;
+  transition: background-color 0.3s, border-color 0.3s;
+}
+.card__order:hover { background: var(--olive-deep); border-color: var(--olive-deep); }
+.card__order:focus-visible { outline: 3px solid var(--olive); outline-offset: 3px; }
+
+/* 상단 메뉴바의 [장바구니 n] */
+.header-cart {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.header-cart__icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.header-cart__count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+  color: var(--paper);
+  background: var(--olive);
+}
+.header-cart:hover .header-cart__count { background: var(--ink); }
+
+/* 담았을 때 화면 아래에 잠깐 나타나는 안내 */
+.cart-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 14px 20px;
+  color: var(--paper);
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  outline: 1px solid var(--paper);
+  outline-offset: -5px;
+  box-shadow: 0 12px 24px rgba(46, 39, 34, 0.3);
+  transform: translate(-50%, 16px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, transform 0.3s, visibility 0.3s;
+}
+.cart-toast.is-visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  visibility: visible;
+}
+.cart-toast__text { font-size: 15px; line-height: 1.5; }
+.cart-toast__link {
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--olive-light);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cart-toast__link:hover { color: var(--paper); }
 
 /* =========================================================
    5. 매장 공간
@@ -844,6 +945,7 @@ html.is-modal-open { overflow: hidden; } /* 팝업이 열린 동안 뒤 화면�
   .to-top { transition: none; }
   .card__image img, .signature__image img { transition: none; }
   .menu-modal[open] { animation: none; }
+  .cart-toast { transition: none; }
 }
 
 /* =========================================================
@@ -857,6 +959,8 @@ html.is-modal-open { overflow: hidden; } /* 팝업이 열린 동안 뒤 화면�
   .nav a { padding: 8px 14px; }
   .header-auth { margin-left: 14px; padding-left: 14px; gap: 6px; }
   .header-auth__user { display: none; }
+  /* 장바구니는 글자 없이 가방 그림 + 개수만 (글자는 화면 읽기 프로그램에만) */
+  .header-cart__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   .section-title { font-size: 40px; }
   .section-head { margin-bottom: 56px; }
@@ -924,6 +1028,9 @@ html.is-modal-open { overflow: hidden; } /* 팝업이 열린 동안 뒤 화면�
   .menu-grid { grid-template-columns: 1fr; }
   .menu-modal__body { padding: 24px; }
   .menu-modal__name { font-size: 24px; }
+  /* 담았다는 안내는 오른쪽 아래 TOP 버튼과 겹치지 않게 왼쪽으로 */
+  .cart-toast { left: 16px; right: 84px; bottom: 16px; width: auto; max-width: none; flex-wrap: wrap; gap: 4px 12px; transform: translateY(16px); }
+  .cart-toast.is-visible { transform: none; }
 
   .space__image img { aspect-ratio: 4 / 3; }  /* 좁은 화면에서는 매장 사진을 조금 더 높게 */
   .space__desc { margin-top: 48px; font-size: 16px; text-align: left; }
@@ -942,6 +1049,10 @@ html.is-modal-open { overflow: hidden; } /* 팝업이 열린 동안 뒤 화면�
   /* 로그인했을 때는 [내 정보]만 두고, 로그아웃은 내 정보 페이지에서 */
   .header-auth #mypageLink:not([hidden]) ~ #logoutButton { display: none; }
   .header-auth__btn { padding: 7px 10px; }
+  .header-cart { padding: 7px 6px; }
+  .header-auth { gap: 4px; margin-right: 6px; }
+  .header__inner { gap: 8px; }
+  .logo { font-size: 20px; } /* 장바구니 · 로그인 · ☰ 버튼과 한 줄에 들어가도록 */
 }
 
 /* 큰 폰·작은 태블릿 (560 ~ 767px): 메뉴 카드를 2열로 두어 카드가 너무 커지지 않도록 */
@@ -957,7 +1068,10 @@ html.is-modal-open { overflow: hidden; } /* 팝업이 열린 동안 뒤 화면�
    ========================================================= */
 @media (max-width: 374px) {
   .container { padding: 0 16px; }
-  .logo { font-size: 20px; }
+  .logo { font-size: 18px; letter-spacing: 0.02em; }
+  .header-auth__btn { padding: 7px 7px; }
+  .header-cart { padding: 7px 5px; gap: 4px; }
+  .nav-toggle { width: 40px; height: 40px; }
   .nav { padding: 16px 16px 24px; }
 
   .section-title { font-size: 30px; }
@@ -986,6 +1100,8 @@ html.is-modal-open { overflow: hidden; } /* 팝업이 열린 동안 뒤 화면�
   .pagination__btn:hover:not(:disabled) { background: var(--paper); border-color: var(--ink); color: var(--ink); }
   .pagination__btn[aria-current="page"]:hover { background: var(--ink); color: var(--paper); }
   .menu-modal__close:hover { background: var(--paper); color: var(--ink); }
+  .card__order:hover { background: var(--olive); border-color: var(--olive); }
+  .header-cart:hover .header-cart__count { background: var(--olive); }
   .card:hover .card__image img,
   .signature__item:hover .signature__image img { transform: none; }
   .visit__info a:hover { color: inherit; }

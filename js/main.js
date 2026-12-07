@@ -193,6 +193,9 @@ const renderMenuPage = ({ animate = true } = {}) => {
     el.querySelector('.card__desc').textContent = menu.description;
     el.querySelector('.price').textContent = formatPrice(menu.price);
     el.querySelector('.card__open').addEventListener('click', (e) => openMenuModal(menu, e.currentTarget));
+    const orderButton = el.querySelector('.card__order');
+    orderButton.setAttribute('aria-label', `${menu.name} 주문하기`);
+    orderButton.addEventListener('click', () => addToCart(menu));
     if (animate) el.classList.add('reveal');
     return el;
   });
@@ -239,9 +242,11 @@ const goToPage = (page) => {
 const modal = document.getElementById('menuModal');
 const modalImage = document.getElementById('menuModalImage');
 let lastOpener = null; // 팝업을 닫은 뒤 키보드 포커스를 되돌려 줄 카드 버튼
+let modalMenu = null;  // 지금 팝업에 보이는 메뉴 ([장바구니에 담기] 에서 쓴다)
 
 const openMenuModal = (menu, opener) => {
   lastOpener = opener;
+  modalMenu = menu;
   const imageBox = modalImage.parentElement;
   imageBox.hidden = !menu.image_url;
   if (menu.image_url) {
@@ -272,7 +277,42 @@ modal.addEventListener('close', () => {
   if (lastOpener) lastOpener.focus();
 });
 
-// ----- 8. 시작: 메뉴를 불러와 화면에 그린다 -----
+// 팝업의 [장바구니에 담기]: 담고 팝업을 닫는다
+document.getElementById('menuModalOrder').addEventListener('click', () => {
+  if (modalMenu) addToCart(modalMenu);
+  closeMenuModal();
+});
+
+// ----- 8. 주문하기 → 장바구니에 담기 -----
+// 장바구니는 js/cart.js (window.MellowCart). 결제는 장바구니 페이지(pages/장바구니.html)에서 한다
+const Cart = window.MellowCart;
+const cartToast = document.getElementById('cartToast');
+const cartToastText = document.getElementById('cartToastText');
+let toastTimer = null;
+
+// 화면 아래에 "○○을(를) 장바구니에 담았습니다" 를 3.5초 동안 보여 준다
+const showCartToast = (text) => {
+  cartToastText.textContent = text;
+  cartToast.classList.add('is-visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => cartToast.classList.remove('is-visible'), 3500);
+};
+// 마우스를 올리거나 키보드로 [장바구니 보기] 에 오면 사라지지 않게
+cartToast.addEventListener('mouseenter', () => clearTimeout(toastTimer));
+cartToast.addEventListener('focusin', () => clearTimeout(toastTimer));
+cartToast.addEventListener('mouseleave', () => {
+  toastTimer = setTimeout(() => cartToast.classList.remove('is-visible'), 2000);
+});
+
+const addToCart = (menu) => {
+  const item = Cart.add(menu, 1);
+  const maxed = item.quantity >= Cart.MAX_QTY;
+  showCartToast(maxed
+    ? `${menu.name}은(는) 최대 ${Cart.MAX_QTY}개까지 담을 수 있습니다.`
+    : `${menu.name} 1개를 장바구니에 담았습니다. (지금 ${item.quantity}개)`);
+};
+
+// ----- 9. 시작: 메뉴를 불러와 화면에 그린다 -----
 fetchMenus()
   .then((menus) => {
     allMenus = menus;
@@ -285,7 +325,7 @@ fetchMenus()
     showStatus(menuGrid, '메뉴를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
   });
 
-// ----- 9. 우측 상단 로그인 버튼 -----
+// ----- 10. 우측 상단 로그인 버튼 -----
 // 로그인하지 않았으면 [로그인] [회원가입], 로그인했으면 '○○님' [로그아웃] 을 보여 준다
 // Supabase 연결은 js/supabase-client.js (window.MellowAuth)
 const Auth = window.MellowAuth;

@@ -14,14 +14,14 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 
   <!-- 색·글꼴 변수와 기본 스타일은 style.css, 로그인·회원가입 전용 스타일은 auth.css -->
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/auth.css">
 </head>
 <body class="auth-page">
 
   <!-- ===== 상단: 로고 (누르면 메인으로) ===== -->
   <header class="auth-header">
-    <a href="index.html" class="logo">MELLOW BEAN</a>
+    <a href="../index.html" class="logo">MELLOW BEAN</a>
   </header>
 
   <main class="auth-main">
@@ -127,13 +127,13 @@
       </div>
     </section>
 
-    <a href="index.html" class="auth-home">← 메인으로 돌아가기</a>
+    <a href="../index.html" class="auth-home">← 메인으로 돌아가기</a>
   </main>
 
   <!-- 순서 중요: config(주소·키) → supabase-client(연결) → auth-common(공통) → login(이 페이지) -->
-  <script src="js/config.js"></script>
-  <script src="js/supabase-client.js"></script>
-  <script src="js/auth-common.js"></script>
-  <script src="js/login.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/auth-common.js"></script>
+  <script src="../js/login.js"></script>
 </body>
 </html>

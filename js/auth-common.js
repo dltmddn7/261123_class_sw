@@ -1,17 +1,19 @@
 /* =========================================================
    MELLOW BEAN · 로그인 / 회원가입 페이지 공통 도구
-   로그인.html, 회원가입.html 이 함께 쓴다
+   pages/ 안의 페이지(로그인 · 회원가입 · 내 정보 · 장바구니 · 주문 완료)가 함께 쓴다
    불러오는 순서: config.js → supabase-client.js → auth-common.js → (login.js 또는 signup.js)
    ========================================================= */
 
 const Auth = window.MellowAuth;
 const $ = (id) => document.getElementById(id);
 
-// 페이지 주소 (한글 파일 이름)
+// 페이지 주소 (한글 파일 이름) — 이 파일은 pages/ 안의 페이지에서만 불러오므로, pages/ 기준 경로
 const PAGE = {
-  home:   'index.html',
+  home:   '../index.html',
   login:  '로그인.html',
   signup: '회원가입.html',
+  cart:   '장바구니.html',
+  orderComplete: '주문완료.html',
 };
 
 // ----- 1. 안내 문구 (한국어) -----
@@ -83,7 +85,19 @@ const setBusy = (button, busy) => {
   button.setAttribute('aria-busy', busy);
 };
 
-const goHome = (delay = 1000) => setTimeout(() => window.location.replace(PAGE.home), delay);
+// 로그인한 뒤 돌아갈 페이지
+// 장바구니에서 [로그인하고 결제하기] 를 누르면 '장바구니.html' 을 적어 두고, 로그인이 끝나면 그리로 보낸다
+// (이 탭에서만 기억한다. pages/ 안의 파일 이름만 받아서 엉뚱한 사이트로 보내지는 일이 없게 한다)
+const AFTER_LOGIN_KEY = 'mellow-after-login';
+const rememberAfterLogin = (page) => sessionStorage.setItem(AFTER_LOGIN_KEY, page);
+const takeAfterLogin = () => {
+  const page = sessionStorage.getItem(AFTER_LOGIN_KEY) || '';
+  sessionStorage.removeItem(AFTER_LOGIN_KEY);
+  return /^[\w가-힣-]+\.html$/.test(page) ? page : PAGE.home;
+};
+
+// 로그인 · 가입이 끝나면 메인(또는 위에서 적어 둔 페이지)으로
+const goHome = (delay = 1000) => setTimeout(() => window.location.replace(takeAfterLogin()), delay);
 
 // 메일 속 링크를 누르면 돌아올 주소. 파일을 바로 열었을 때(file://)는 보내지 않는다
 const pageUrl = (file) =>
@@ -129,11 +143,11 @@ const watchPassword = (pw, pw2, ruleBox, matchBox) => {
 // 로그인 상태 확인이 끝날 때까지 카드를 숨겨 두었다가 보여 준다 (이미 로그인한 사람은 깜빡임 없이 메인으로)
 const revealPage = () => document.documentElement.classList.remove('is-checking');
 
-// 이미 로그인된 상태면 메인으로 보내고 true 를 돌려준다
+// 이미 로그인된 상태면 메인(또는 돌아갈 페이지)으로 보내고 true 를 돌려준다
 const redirectIfLoggedIn = async () => {
   try {
     if (await Auth.getSession()) {
-      window.location.replace(PAGE.home);
+      window.location.replace(takeAfterLogin());
       return true;
     }
   } catch (err) {

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko" class="is-checking">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F6F1E4">
+  <title>주문 완료 · MELLOW BEAN</title>
+  <meta name="robots" content="noindex">
+
+  <!-- 글꼴 (skill.md 3. 글꼴) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/auth.css">
+  <link rel="stylesheet" href="../css/shop.css">
+</head>
+<body class="auth-page">
+
+  <!-- ===== 상단: 로고 (누르면 메인으로) ===== -->
+  <header class="auth-header">
+    <a href="../index.html" class="logo">MELLOW BEAN</a>
+  </header>
+
+  <!-- 주소의 ?id=주문번호 로 Supabase 에서 내 주문을 불러와 보여 준다 (js/order-complete.js)
+       로그인하지 않았으면 로그인 페이지로 보낸다 -->
+  <main class="auth-main">
+    <section class="auth-card shop-card" aria-labelledby="completeTitle">
+      <p class="label">Order Complete</p>
+      <h1 class="auth-title" id="completeTitle">주문이 완료되었습니다</h1>
+      <p class="auth-help" id="completeLead">테스트 결제로 처리되었습니다. 실제로 돈이 나가지 않았습니다.</p>
+
+      <p class="auth-message" id="completeMessage" role="status" aria-live="polite"></p>
+
+      <div id="orderDetail" hidden>
+        <!-- 주문 정보 (값은 js/order-complete.js 가 채운다) -->
+        <dl class="profile">
+          <div class="profile__row">
+            <dt>주문번호</dt>
+            <dd id="orderNo">-</dd>
+          </div>
+          <div class="profile__row">
+            <dt>주문 일시</dt>
+            <dd id="orderDate">-</dd>
+          </div>
+          <div class="profile__row">
+            <dt>결제 상태</dt>
+            <dd id="orderStatus">-</dd>
+          </div>
+          <div class="profile__row">
+            <dt>요청사항</dt>
+            <dd id="orderRequest">-</dd>
+          </div>
+        </dl>
+
+        <ul class="order-lines" id="orderLines" aria-label="주문한 메뉴"></ul>
+
+        <dl class="cart-summary">
+          <div class="cart-summary__row">
+            <dt>총 수량</dt>
+            <dd id="orderCount">0개</dd>
+          </div>
+          <div class="cart-summary__row cart-summary__row--total">
+            <dt>결제 금액</dt>
+            <dd class="price" id="orderTotal">0원</dd>
+          </div>
+        </dl>
+      </div>
+
+      <a href="../index.html" class="btn auth-submit">메인으로 가기</a>
+      <a href="../index.html#menu" class="btn btn--line auth-submit complete__more">메뉴 더 보기</a>
+    </section>
+  </main>
+
+  <!-- 순서 중요: config(주소·키) → supabase-client(연결) → auth-common(공통) → orders(주문) → order-complete(이 페이지) -->
+  <script src="../js/config.js"></script>
+  <script src="../js/supabase-client.js"></script>
+  <script src="../js/auth-common.js"></script>
+  <script src="../js/orders.js"></script>
+  <script src="../js/order-complete.js"></script>
+</body>
+</html>

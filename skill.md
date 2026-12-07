@@ -292,6 +292,18 @@ body {
 
 - 순서는 `sort_order`가 작은 것부터. 사진은 `images/`에 넣고 `images/파일이름.jpg`로 적는다.
 
+### 7-2. 주문 (장바구니 → 가상 결제)
+- 흐름: 메뉴 카드·팝업의 **[주문하기]** → 장바구니(브라우저 localStorage, `js/cart.js`)에 담김 → `pages/장바구니.html`에서 수량 조절·요청사항 → **[결제하기]** → Supabase `place_order` 함수가 주문 저장 → `pages/주문완료.html`
+- 장바구니에는 누구나 담을 수 있지만, **결제는 로그인한 회원만** 한다. 로그인하지 않았으면 로그인 페이지로 보냈다가 장바구니로 돌아온다.
+- 지금은 **가상 결제**: 실제 결제 회사(PG) 없이 주문을 바로 '결제 완료(`paid`)'로 저장한다.
+- 결제 금액은 브라우저가 보낸 값을 믿지 않고 `place_order` 함수가 `menus` 표 가격으로 다시 계산한다. 장바구니 화면의 금액과 다르면 주문하지 않는다.
+- 표: `orders`(결제 한 번 = 한 줄), `order_items`(주문 안의 메뉴 한 가지 = 한 줄). 회원은 **자기 주문만 읽을 수** 있고, 표에 직접 쓰지 못한다(함수로만 주문).
+
+| 파일 | 내용 |
+|---|---|
+| `sql/06_create_orders.sql` | 주문 표 2개 + 보안(RLS) + `place_order` 함수 |
+| `sql/07_check_orders.sql` | 들어온 주문 확인 (SQL Editor 에서 사장님용) |
+
 ### 문구 예시 (레트로 문체)
 - 히어로: "SINCE 1987" / "MELLOW BEAN" / "그때 그 자리, 그때 그 맛. 천천히 내린 커피 한 잔."
 - 소개 라벨/제목: "OUR STORY" / "변하지 않는 것들"
@@ -332,11 +344,19 @@ body {
 index.html          ← 페이지 전체 (한 파일)
 css/style.css       ← 모든 스타일
 js/config.js        ← Supabase 연결 정보 (주소, 공개용 키, 페이지당 메뉴 수)
-js/main.js          ← 스크롤 등장, 메뉴바, 모바일 메뉴, 메뉴 불러오기, 페이지 번호, 메뉴 팝업, 우측 상단 로그인 버튼
-로그인.html          ← 로그인 · 비밀번호 찾기 · 새 비밀번호 설정
-회원가입.html        ← 회원가입 (약관 동의 포함)
-mypage.html         ← 내 정보 (로그인한 회원만. 이메일·닉네임·가입한 날짜·로그인 방법)
+js/main.js          ← 스크롤 등장, 메뉴바, 모바일 메뉴, 메뉴 불러오기, 페이지 번호, 메뉴 팝업, 주문하기(장바구니 담기), 우측 상단 로그인 · 장바구니 버튼
+pages/              ← index.html 을 뺀 나머지 모든 HTML 페이지
+pages/로그인.html    ← 로그인 · 비밀번호 찾기 · 새 비밀번호 설정
+pages/회원가입.html  ← 회원가입 (약관 동의 포함)
+pages/mypage.html   ← 내 정보 (로그인한 회원만. 이메일·닉네임·가입한 날짜·로그인 방법)
+pages/장바구니.html  ← 장바구니 · 결제하기 (7-2 참고)
+pages/주문완료.html  ← 주문 완료 (Supabase 에 저장된 주문을 다시 불러와 보여 줌)
 css/auth.css        ← 로그인 · 회원가입 페이지 전용 스타일
+css/shop.css        ← 장바구니 · 주문 완료 페이지 전용 스타일
+js/cart.js          ← 장바구니 저장 (localStorage) · 담은 개수 표시
+js/orders.js        ← Supabase 주문 저장 · 불러오기
+js/cart-page.js     ← 장바구니.html 동작
+js/order-complete.js ← 주문완료.html 동작
 js/supabase-client.js ← Supabase 회원 기능 연결 (공개용 키만 사용, fetch 로 직접 호출)
 js/auth-common.js   ← 로그인 · 회원가입 공통 (한국어 메시지, 비밀번호 검사 등)
 js/login.js         ← 로그인.html 동작
@@ -358,6 +378,10 @@ sql/                ← Supabase SQL Editor 에서 실행하는 SQL (7-1 참고)
 5. HTML은 의미에 맞는 태그를 쓴다: `header`, `nav`, `main`, `section`, `footer`.
 6. 외부 라이브러리(jQuery, Bootstrap, supabase-js 등)는 쓰지 않는다. 순수 HTML/CSS/JS만 쓴다. Supabase는 `fetch`로 REST API를 직접 부른다.
 7. CSS와 JS에 섹션별로 한글 주석을 달아, 처음 보는 사람도 어디를 고치면 되는지 알 수 있게 한다.
+8. `index.html`만 최상위에 둔다. 새로 만드는 HTML 페이지는 모두 `pages/` 안에 만든다.
+   - `pages/` 안의 페이지에서는 `../css/`, `../js/`, `../images/`, `../index.html` 처럼 한 단계 위를 가리킨다. `pages/` 안끼리는 `로그인.html` 처럼 파일 이름만 쓴다.
+   - `index.html`에서 새 페이지로 갈 때는 `pages/파일이름.html` 로 쓴다.
+   - `js/auth-common.js`의 `PAGE` 주소는 `pages/` 기준이다.
 
 ## 11. 완성 체크리스트
 
